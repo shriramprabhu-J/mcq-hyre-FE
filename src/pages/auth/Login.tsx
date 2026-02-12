@@ -36,7 +36,7 @@ export default function Login() {
       toast.error('Google sign-in failed: No credential received');
       return;
     }
-    
+
     setLoading(true);
     try {
       await googleLogin(credential, role);
@@ -47,10 +47,8 @@ export default function Login() {
       }
       toast.success('Welcome! 🎉');
     } catch (error: any) {
-      // Handle connection errors
       if (error.code === 'ERR_NETWORK' || error.message?.includes('ERR_CONNECTION_REFUSED')) {
         toast.error('Cannot connect to server. Please ensure the backend is running.');
-        console.error('Backend connection error. Check if server is running on:', import.meta.env.VITE_API_URL || 'http://localhost:5000/api');
       } else {
         toast.error(error.response?.data?.error || error.message || 'Google sign-in failed');
       }
@@ -77,93 +75,49 @@ export default function Login() {
   };
 
   return (
-    <div className="min-h-screen flex items-center justify-center py-12 px-4 sm:px-6 lg:px-8 bg-gradient-to-br from-primary-50 via-white to-primary-50">
-      <div className="max-w-md w-full animate-fade-in">
-        {/* Logo & Header */}
-        <div className="text-center mb-8">
-          <div className="inline-flex items-center justify-center w-16 h-16 bg-gradient-to-br from-primary-600 to-primary-800 rounded-2xl shadow-lg mb-4">
-            <span className="text-3xl font-bold text-white">M</span>
+    <div className="min-h-screen flex bg-white">
+      {/* Left Side - Form */}
+      <div className="w-full lg:w-1/2 flex flex-col justify-center px-4 sm:px-12 lg:px-24 xl:px-32 animate-fade-in relative z-10">
+        <div className="mb-10">
+          <div className="inline-flex items-center space-x-3 mb-8">
+            <div className="w-10 h-10 bg-gradient-futuristic rounded-xl flex items-center justify-center text-white font-display font-bold text-xl shadow-lg shadow-primary-500/30">
+              H
+            </div>
+            <span className="text-2xl font-display font-bold text-slate-900 tracking-tight">Hyre</span>
           </div>
-          <h2 className="text-4xl font-bold text-gray-900 mb-2">Welcome Back</h2>
-          <p className="text-gray-600">Sign in to your account to continue</p>
+
+          <h1 className="text-4xl font-display font-bold text-slate-900 mb-3 tracking-tight">Welcome Back</h1>
+          <p className="text-slate-500 text-lg">Enter your credentials to access your workspace.</p>
         </div>
 
-        {/* Login Card */}
-        <div className="card-modern card-hover">
-          <form className="space-y-6" onSubmit={handleSubmit(onSubmit)}>
-            {/* Email Field */}
-            <div>
-              <label htmlFor="email" className="block text-sm font-semibold text-gray-700 mb-2">
-                Email Address
-              </label>
-              <div className="relative">
-                <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-                  <svg className="h-5 w-5 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M16 12a4 4 0 10-8 0 4 4 0 008 0zm0 0v1.5a2.5 2.5 0 005 0V12a9 9 0 10-9 9m4.5-1.206a8.959 8.959 0 01-4.5 1.207" />
-                  </svg>
-                </div>
-                <input
-                  {...register('email', {
-                    required: 'Email is required',
-                    pattern: { value: /^\S+@\S+$/i, message: 'Invalid email' },
-                  })}
-                  type="email"
-                  id="email"
-                  className="input-modern pl-10"
-                  placeholder="you@example.com"
-                />
-              </div>
-              {errors.email && (
-                <p className="mt-2 text-sm text-red-600 flex items-center">
-                  <span className="mr-1">⚠️</span>
-                  {errors.email.message}
-                </p>
-              )}
-            </div>
+        <form className="space-y-6" onSubmit={handleSubmit(onSubmit)}>
+          <div>
+            <label htmlFor="email" className="block text-sm font-semibold text-slate-700 mb-2">
+              Email Address
+            </label>
+            <input
+              {...register('email', {
+                required: 'Email is required',
+                pattern: { value: /^\S+@\S+$/i, message: 'Invalid email' },
+              })}
+              type="email"
+              id="email"
+              className="w-full px-4 py-3 rounded-xl bg-slate-50 border-transparent focus:bg-white focus:border-primary-500 focus:ring-4 focus:ring-primary-500/10 transition-all duration-300 font-medium text-slate-900 placeholder:text-slate-400"
+              placeholder="you@example.com"
+            />
+            {errors.email && (
+              <p className="mt-2 text-sm text-danger-600 flex items-center font-medium animate-pulse">
+                <span className="mr-1">⚠️</span>
+                {errors.email.message}
+              </p>
+            )}
+          </div>
 
-            {/* Password Field */}
-            <div>
-              <label htmlFor="password" className="block text-sm font-semibold text-gray-700 mb-2">
+          <div>
+            <div className="flex justify-between items-center mb-2">
+              <label htmlFor="password" className="block text-sm font-semibold text-slate-700">
                 Password
               </label>
-              <div className="relative">
-                <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-                  <svg className="h-5 w-5 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
-                  </svg>
-                </div>
-                <input
-                  {...register('password', {
-                    required: 'Password is required',
-                    minLength: { value: 8, message: 'Password must be at least 8 characters' },
-                  })}
-                  type="password"
-                  id="password"
-                  className="input-modern pl-10"
-                  placeholder="••••••••"
-                />
-              </div>
-              {errors.password && (
-                <p className="mt-2 text-sm text-red-600 flex items-center">
-                  <span className="mr-1">⚠️</span>
-                  {errors.password.message}
-                </p>
-              )}
-            </div>
-
-            {/* Remember & Forgot */}
-            <div className="flex items-center justify-between">
-              <div className="flex items-center">
-                <input
-                  id="remember-me"
-                  name="remember-me"
-                  type="checkbox"
-                  className="h-4 w-4 text-primary-600 focus:ring-primary-500 border-gray-300 rounded"
-                />
-                <label htmlFor="remember-me" className="ml-2 block text-sm text-gray-700">
-                  Remember me
-                </label>
-              </div>
               <Link
                 to="/forgot-password"
                 className="text-sm font-medium text-primary-600 hover:text-primary-700 transition-colors"
@@ -171,120 +125,113 @@ export default function Login() {
                 Forgot password?
               </Link>
             </div>
-
-            {/* Submit Button */}
-            <button
-              type="submit"
-              disabled={loading}
-              className="btn-primary w-full flex items-center justify-center space-x-2"
-            >
-              {loading ? (
-                <>
-                  <div className="animate-spin rounded-full h-5 w-5 border-b-2 border-white"></div>
-                  <span>Signing in...</span>
-                </>
-              ) : (
-                <>
-                  <span>Sign In</span>
-                  <span>→</span>
-                </>
-              )}
-            </button>
-          </form>
-
-          {/* Google Sign-In */}
-          {googleClientId && (
-            <>
-              <div className="mt-6">
-                <div className="relative">
-                  <div className="absolute inset-0 flex items-center">
-                    <div className="w-full border-t border-gray-300"></div>
-                  </div>
-                  <div className="relative flex justify-center text-sm">
-                    <span className="px-2 bg-white text-gray-500">Or continue with Google</span>
-                  </div>
-                </div>
-              </div>
-              <div className="mt-4 grid grid-cols-1 sm:grid-cols-2 gap-3">
-                <div className="flex flex-col items-center">
-                  <span className="text-xs font-medium text-gray-600 mb-1">As Recruiter</span>
-                  <GoogleLogin
-                    theme="outline"
-                    size="medium"
-                    text="signin_with"
-                    onSuccess={(res) => {
-                      if (res.credential) {
-                        handleGoogleSuccess(res.credential, 'recruiter');
-                      } else {
-                        toast.error('Google sign-in failed: No credential received');
-                      }
-                    }}
-                    onError={() => {
-                      toast.error('Google sign-in failed. Please try again.');
-                    }}
-                    useOneTap={false}
-                    context="signin"
-                  />
-                </div>
-                <div className="flex flex-col items-center">
-                  <span className="text-xs font-medium text-gray-600 mb-1">As Candidate</span>
-                  <GoogleLogin
-                    theme="outline"
-                    size="medium"
-                    text="signin_with"
-                    onSuccess={(res) => {
-                      if (res.credential) {
-                        handleGoogleSuccess(res.credential, 'candidate');
-                      } else {
-                        toast.error('Google sign-in failed: No credential received');
-                      }
-                    }}
-                    onError={() => {
-                      toast.error('Google sign-in failed. Please try again.');
-                    }}
-                    useOneTap={false}
-                    context="signin"
-                  />
-                </div>
-              </div>
-            </>
-          )}
-
-          {/* Divider */}
-          <div className="mt-6">
-            <div className="relative">
-              <div className="absolute inset-0 flex items-center">
-                <div className="w-full border-t border-gray-300"></div>
-              </div>
-              <div className="relative flex justify-center text-sm">
-                <span className="px-2 bg-white text-gray-500">New to the platform?</span>
-              </div>
-            </div>
+            <input
+              {...register('password', {
+                required: 'Password is required',
+                minLength: { value: 8, message: 'Password must be at least 8 characters' },
+              })}
+              type="password"
+              id="password"
+              className="w-full px-4 py-3 rounded-xl bg-slate-50 border-transparent focus:bg-white focus:border-primary-500 focus:ring-4 focus:ring-primary-500/10 transition-all duration-300 font-medium text-slate-900 placeholder:text-slate-400"
+              placeholder="••••••••"
+            />
+            {errors.password && (
+              <p className="mt-2 text-sm text-danger-600 flex items-center font-medium animate-pulse">
+                <span className="mr-1">⚠️</span>
+                {errors.password.message}
+              </p>
+            )}
           </div>
 
-          {/* Register Link */}
-          <div className="mt-6 text-center">
-            <Link
-              to={redirectTo ? `/register?redirect=${encodeURIComponent(redirectTo)}` : '/register'}
-              className="btn-secondary w-full inline-flex items-center justify-center space-x-2"
-            >
-              <span>Create Account</span>
-              <span>✨</span>
-            </Link>
+          <button
+            type="submit"
+            disabled={loading}
+            className="w-full py-3.5 px-4 bg-gradient-futuristic text-white rounded-xl font-bold shadow-lg shadow-primary-500/30 hover:shadow-primary-500/50 hover:-translate-y-0.5 transition-all duration-300 flex items-center justify-center space-x-2 disabled:opacity-70 disabled:cursor-not-allowed"
+          >
+            {loading ? (
+              <>
+                <div className="animate-spin rounded-full h-5 w-5 border-b-2 border-white"></div>
+                <span>Signing in...</span>
+              </>
+            ) : (
+              <span>Sign In</span>
+            )}
+          </button>
+        </form>
+
+        <div className="mt-8 relative">
+          <div className="absolute inset-0 flex items-center">
+            <div className="w-full border-t border-slate-200"></div>
+          </div>
+          <div className="relative flex justify-center text-sm">
+            <span className="px-4 bg-white text-slate-500 font-medium">Or continue with</span>
           </div>
         </div>
 
-        {/* Footer */}
-        <p className="mt-8 text-center text-sm text-gray-600">
-          By signing in, you agree to our{' '}
-          <a href="#" className="text-primary-600 hover:text-primary-700 font-medium">
-            Terms of Service
-          </a>{' '}
-          and{' '}
-          <a href="#" className="text-primary-600 hover:text-primary-700 font-medium">
-            Privacy Policy
-          </a>
+        {googleClientId && (
+          <div className="mt-8 grid grid-cols-1 gap-4">
+            <div className="p-4 rounded-2xl bg-slate-50 border border-slate-100 flex flex-col items-center space-y-4">
+              <span className="text-xs font-semibold text-slate-500 uppercase tracking-wide">Select Role to Login</span>
+              <div className="flex space-x-4">
+                <div className="flex flex-col items-center group">
+                  <div className="transform group-hover:scale-105 transition-transform">
+                    <GoogleLogin
+                      theme="outline"
+                      size="large"
+                      text="signin_with"
+                      shape="circle"
+                      logo_alignment="center"
+                      onSuccess={(res) => res.credential && handleGoogleSuccess(res.credential, 'recruiter')}
+                      onError={() => toast.error('Google Login Failed')}
+                    />
+                  </div>
+                  <span className="text-xs mt-2 text-slate-600 font-medium">Recruiter</span>
+                </div>
+                <div className="w-px bg-slate-200 h-10 self-center"></div>
+                <div className="flex flex-col items-center group">
+                  <div className="transform group-hover:scale-105 transition-transform">
+                    <GoogleLogin
+                      theme="filled_blue"
+                      size="large"
+                      text="signin_with"
+                      shape="circle"
+                      logo_alignment="center"
+                      onSuccess={(res) => res.credential && handleGoogleSuccess(res.credential, 'candidate')}
+                      onError={() => toast.error('Google Login Failed')}
+                    />
+                  </div>
+                  <span className="text-xs mt-2 text-slate-600 font-medium">Candidate</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        )}
+
+        <p className="mt-10 text-center text-slate-600">
+          Don't have an account?{' '}
+          <Link to={redirectTo ? `/register?redirect=${encodeURIComponent(redirectTo)}` : '/register'} className="text-primary-600 font-bold hover:text-primary-700 transition-colors">
+            Create free account
+          </Link>
         </p>
+      </div>
+
+      {/* Right Side - Futuristic Visual */}
+      <div className="hidden lg:flex w-1/2 bg-slate-50 relative overflow-hidden items-center justify-center">
+        <div className="absolute inset-0 bg-gradient-futuristic opacity-10"></div>
+
+        {/* Abstract Shapes */}
+        <div className="absolute top-1/4 left-1/4 w-96 h-96 bg-primary-400/20 rounded-full blur-3xl animate-pulse-slow"></div>
+        <div className="absolute bottom-1/4 right-1/4 w-96 h-96 bg-secondary-400/20 rounded-full blur-3xl animate-pulse-slow delay-1000"></div>
+
+        <div className="relative z-10 max-w-lg text-center px-8">
+          <div className="w-full aspect-square bg-white/30 backdrop-blur-xl border border-white/40 rounded-3xl shadow-glass flex items-center justify-center mb-8 transform -rotate-6 hover:rotate-0 transition-transform duration-700">
+            <span className="text-8xl">🚀</span>
+          </div>
+          <h2 className="text-3xl font-display font-bold text-slate-900 mb-4">Future of Assesment</h2>
+          <p className="text-slate-600 text-lg">
+            Join thousands of recruiters and candidates on the most advanced MCQ platform powered by AI.
+          </p>
+        </div>
       </div>
     </div>
   );

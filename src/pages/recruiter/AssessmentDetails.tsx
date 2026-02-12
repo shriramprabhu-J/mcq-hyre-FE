@@ -77,14 +77,14 @@ export default function AssessmentDetails() {
       formData.append('assessmentId', id || '');
 
       const response = await api.post('/assessments/send-bulk-invites', formData);
-      
+
       toast.success(response.data.message || `Bulk invites sent: ${response.data.successCount} successful, ${response.data.failCount} failed`);
       setCsvFile(null);
       setShowBulkInvite(false);
-      
+
       const fileInput = document.getElementById('csvFileInput') as HTMLInputElement;
       if (fileInput) fileInput.value = '';
-      
+
       // Refresh assessment to get updated status
       fetchAssessment();
     } catch (error: any) {
@@ -235,11 +235,10 @@ export default function AssessmentDetails() {
             <h2 className="text-2xl font-bold text-gray-900">Assessment Details</h2>
             <button
               onClick={() => setEditingAssessment(!editingAssessment)}
-              className={`px-4 py-2 rounded-lg font-medium transition-all duration-200 ${
-                editingAssessment
+              className={`px-4 py-2 rounded-lg font-medium transition-all duration-200 ${editingAssessment
                   ? 'bg-gray-200 text-gray-700 hover:bg-gray-300'
                   : 'btn-secondary'
-              }`}
+                }`}
             >
               {editingAssessment ? '✕ Cancel' : '✏️ Edit'}
             </button>
@@ -251,9 +250,8 @@ export default function AssessmentDetails() {
               <div className="p-4 bg-gray-50 rounded-xl">
                 <p className="text-sm text-gray-600 mb-1">Status</p>
                 <p className="text-lg font-bold capitalize text-gray-900">
-                  <span className={`inline-block w-3 h-3 rounded-full mr-2 ${
-                    assessment.status === 'published' ? 'bg-green-500' : 'bg-yellow-500'
-                  }`}></span>
+                  <span className={`inline-block w-3 h-3 rounded-full mr-2 ${assessment.status === 'published' ? 'bg-green-500' : 'bg-yellow-500'
+                    }`}></span>
                   {assessment.status}
                 </p>
               </div>
@@ -301,129 +299,128 @@ export default function AssessmentDetails() {
           )}
           <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between mb-6 gap-4">
             <h2 className="text-2xl font-bold text-gray-900">Send Invites</h2>
-              <div className="flex flex-wrap gap-2">
-                <button
-                  onClick={() => setShowBulkInvite(!showBulkInvite)}
-                  className={`px-4 py-2 rounded-lg font-medium transition-all duration-200 ${
-                    showBulkInvite
-                      ? 'bg-primary-600 text-white'
-                      : 'bg-gray-200 text-gray-700 hover:bg-gray-300'
+            <div className="flex flex-wrap gap-2">
+              <button
+                onClick={() => setShowBulkInvite(!showBulkInvite)}
+                className={`px-4 py-2 rounded-lg font-medium transition-all duration-200 ${showBulkInvite
+                    ? 'bg-primary-600 text-white'
+                    : 'bg-gray-200 text-gray-700 hover:bg-gray-300'
                   }`}
-                >
-                  {showBulkInvite ? '📧 Bulk Invite' : '📧 Bulk Invite'}
-                </button>
+              >
+                {showBulkInvite ? '📧 Bulk Invite' : '📧 Bulk Invite'}
+              </button>
+              <button
+                onClick={exportCSV}
+                className="btn-secondary inline-flex items-center space-x-2"
+              >
+                <span>📊</span>
+                <span>Export CSV</span>
+              </button>
+              <button
+                onClick={exportPDF}
+                className="btn-secondary inline-flex items-center space-x-2"
+              >
+                <span>📄</span>
+                <span>Export PDF</span>
+              </button>
+            </div>
+          </div>
+
+          {showBulkInvite ? (
+            <div className="space-y-4">
+              <div>
+                <label className="block text-sm font-semibold text-gray-700 mb-2">
+                  Upload CSV File with Email Addresses
+                </label>
+                <div className="relative">
+                  <input
+                    id="csvFileInput"
+                    type="file"
+                    accept=".csv"
+                    onChange={handleFileChange}
+                    className="input-modern"
+                  />
+                </div>
+                <p className="mt-2 text-xs text-gray-500">
+                  CSV format: First column should contain email addresses. Header row is optional.
+                </p>
+                {csvFile && (
+                  <div className="mt-3 p-3 bg-green-50 border border-green-200 rounded-lg">
+                    <p className="text-sm text-green-800 flex items-center">
+                      <span className="mr-2">✅</span>
+                      Selected: {csvFile.name} ({(csvFile.size / 1024).toFixed(2)} KB)
+                    </p>
+                  </div>
+                )}
+              </div>
+              <button
+                onClick={sendBulkInvites}
+                disabled={!csvFile || uploading}
+                className="btn-primary inline-flex items-center space-x-2 disabled:opacity-50"
+              >
+                {uploading ? (
+                  <>
+                    <div className="animate-spin rounded-full h-5 w-5 border-b-2 border-white"></div>
+                    <span>Sending...</span>
+                  </>
+                ) : (
+                  <>
+                    <span>📧</span>
+                    <span>Send Bulk Invites</span>
+                  </>
+                )}
+              </button>
+            </div>
+          ) : (
+            <div className="flex flex-col sm:flex-row gap-3">
+              <div className="flex-1 relative">
+                <div className="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none">
+                  <span className="text-gray-400">📧</span>
+                </div>
+                <input
+                  type="email"
+                  value={inviteEmail}
+                  onChange={(e) => setInviteEmail(e.target.value)}
+                  placeholder="Candidate email address"
+                  className="input-modern pl-12 w-full"
+                  onKeyPress={(e) => e.key === 'Enter' && sendInvite()}
+                />
+              </div>
+              <button
+                onClick={sendInvite}
+                className="btn-primary inline-flex items-center space-x-2"
+              >
+                <span>📤</span>
+                <span>Send Invite</span>
+              </button>
+            </div>
+          )}
+
+          {assessment.inviteToken && (
+            <div className="mt-6 p-4 bg-blue-50 border border-blue-200 rounded-xl">
+              <p className="text-sm font-semibold text-gray-700 mb-2">Invite Link:</p>
+              <div className="flex flex-col sm:flex-row gap-2">
+                <input
+                  type="text"
+                  readOnly
+                  value={`${window.location.origin}/assessment/${assessment.inviteToken}`}
+                  className="input-modern flex-1 bg-white"
+                />
                 <button
-                  onClick={exportCSV}
-                  className="btn-secondary inline-flex items-center space-x-2"
+                  onClick={() => {
+                    navigator.clipboard.writeText(
+                      `${window.location.origin}/assessment/${assessment.inviteToken}`
+                    );
+                    toast.success('Link copied to clipboard! 📋');
+                  }}
+                  className="btn-secondary inline-flex items-center justify-center space-x-2"
                 >
-                  <span>📊</span>
-                  <span>Export CSV</span>
-                </button>
-                <button
-                  onClick={exportPDF}
-                  className="btn-secondary inline-flex items-center space-x-2"
-                >
-                  <span>📄</span>
-                  <span>Export PDF</span>
+                  <span>📋</span>
+                  <span>Copy</span>
                 </button>
               </div>
             </div>
-
-            {showBulkInvite ? (
-              <div className="space-y-4">
-                <div>
-                  <label className="block text-sm font-semibold text-gray-700 mb-2">
-                    Upload CSV File with Email Addresses
-                  </label>
-                  <div className="relative">
-                    <input
-                      id="csvFileInput"
-                      type="file"
-                      accept=".csv"
-                      onChange={handleFileChange}
-                      className="input-modern"
-                    />
-                  </div>
-                  <p className="mt-2 text-xs text-gray-500">
-                    CSV format: First column should contain email addresses. Header row is optional.
-                  </p>
-                  {csvFile && (
-                    <div className="mt-3 p-3 bg-green-50 border border-green-200 rounded-lg">
-                      <p className="text-sm text-green-800 flex items-center">
-                        <span className="mr-2">✅</span>
-                        Selected: {csvFile.name} ({(csvFile.size / 1024).toFixed(2)} KB)
-                      </p>
-                    </div>
-                  )}
-                </div>
-                <button
-                  onClick={sendBulkInvites}
-                  disabled={!csvFile || uploading}
-                  className="btn-primary inline-flex items-center space-x-2 disabled:opacity-50"
-                >
-                  {uploading ? (
-                    <>
-                      <div className="animate-spin rounded-full h-5 w-5 border-b-2 border-white"></div>
-                      <span>Sending...</span>
-                    </>
-                  ) : (
-                    <>
-                      <span>📧</span>
-                      <span>Send Bulk Invites</span>
-                    </>
-                  )}
-                </button>
-              </div>
-            ) : (
-              <div className="flex flex-col sm:flex-row gap-3">
-                <div className="flex-1 relative">
-                  <div className="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none">
-                    <span className="text-gray-400">📧</span>
-                  </div>
-                  <input
-                    type="email"
-                    value={inviteEmail}
-                    onChange={(e) => setInviteEmail(e.target.value)}
-                    placeholder="Candidate email address"
-                    className="input-modern pl-12 w-full"
-                    onKeyPress={(e) => e.key === 'Enter' && sendInvite()}
-                  />
-                </div>
-                <button
-                  onClick={sendInvite}
-                  className="btn-primary inline-flex items-center space-x-2"
-                >
-                  <span>📤</span>
-                  <span>Send Invite</span>
-                </button>
-              </div>
-            )}
-
-            {assessment.inviteToken && (
-              <div className="mt-6 p-4 bg-blue-50 border border-blue-200 rounded-xl">
-                <p className="text-sm font-semibold text-gray-700 mb-2">Invite Link:</p>
-                <div className="flex flex-col sm:flex-row gap-2">
-                  <input
-                    type="text"
-                    readOnly
-                    value={`${window.location.origin}/assessment/${assessment.inviteToken}`}
-                    className="input-modern flex-1 bg-white"
-                  />
-                  <button
-                    onClick={() => {
-                      navigator.clipboard.writeText(
-                        `${window.location.origin}/assessment/${assessment.inviteToken}`
-                      );
-                      toast.success('Link copied to clipboard! 📋');
-                    }}
-                    className="btn-secondary inline-flex items-center justify-center space-x-2"
-                  >
-                    <span>📋</span>
-                    <span>Copy</span>
-                  </button>
-                </div>
-              </div>
-            )}
+          )}
         </div>
 
         {/* Questions Section */}
@@ -458,11 +455,10 @@ export default function AssessmentDetails() {
                             {q.options.map((opt: string, optIndex: number) => (
                               <div
                                 key={optIndex}
-                                className={`p-3 rounded-lg border-2 ${
-                                  optIndex === q.correctOption
+                                className={`p-3 rounded-lg border-2 ${optIndex === q.correctOption
                                     ? 'border-green-500 bg-green-50'
                                     : 'border-gray-200 bg-gray-50'
-                                }`}
+                                  }`}
                               >
                                 <span className="flex items-center">
                                   {optIndex === q.correctOption && (
@@ -607,7 +603,13 @@ function AssessmentEditForm({ assessment, onSave }: any) {
   );
 }
 
-function QuestionEditForm({ question, onSave, onCancel }: any) {
+interface QuestionEditFormProps {
+  question: any;
+  onSave: (data: any) => void;
+  onCancel: () => void;
+}
+
+function QuestionEditForm({ question, onSave, onCancel }: QuestionEditFormProps) {
   const [formData, setFormData] = useState({
     question: question.question,
     options: [...question.options],

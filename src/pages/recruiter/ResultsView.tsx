@@ -64,6 +64,9 @@ export default function ResultsView() {
                     Status
                   </th>
                   <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                    Attempt #
+                  </th>
+                  <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
                     Date
                   </th>
                   <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
@@ -82,9 +85,8 @@ export default function ResultsView() {
                     </td>
                     <td className="px-6 py-4 whitespace-nowrap">
                       <span
-                        className={`text-sm font-medium ${
-                          result.score >= 60 ? 'text-green-600' : 'text-red-600'
-                        }`}
+                        className={`text-sm font-medium ${result.score >= 60 ? 'text-green-600' : 'text-red-600'
+                          }`}
                       >
                         {result.score}%
                       </span>
@@ -94,14 +96,16 @@ export default function ResultsView() {
                     </td>
                     <td className="px-6 py-4 whitespace-nowrap">
                       <span
-                        className={`px-2 inline-flex text-xs leading-5 font-semibold rounded-full ${
-                          result.score >= 60
+                        className={`px-2 inline-flex text-xs leading-5 font-semibold rounded-full ${result.score >= 60
                             ? 'bg-green-100 text-green-800'
                             : 'bg-red-100 text-red-800'
-                        }`}
+                          }`}
                       >
                         {result.score >= 60 ? 'Passed' : 'Failed'}
                       </span>
+                    </td>
+                    <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
+                      {result.submissionId?.attemptNumber || 1}
                     </td>
                     <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
                       {new Date(result.createdAt).toLocaleDateString()}

@@ -18,7 +18,6 @@ export const Layout = ({ children }: LayoutProps) => {
   };
 
   const isRecruiter = user?.role === 'recruiter';
-  const isCandidate = user?.role === 'candidate';
 
   const recruiterNavItems = [
     { path: '/dashboard/recruiter', label: 'Dashboard', icon: '📊' },
@@ -37,114 +36,127 @@ export const Layout = ({ children }: LayoutProps) => {
   const isActive = (path: string) => location.pathname === path;
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-gray-50 via-white to-gray-50">
+    <div className="min-h-screen bg-white">
       {/* Mobile Sidebar Overlay */}
       {sidebarOpen && (
         <div
-          className="fixed inset-0 bg-black bg-opacity-50 z-40 lg:hidden"
+          className="fixed inset-0 bg-slate-900/20 backdrop-blur-sm z-40 lg:hidden"
           onClick={() => setSidebarOpen(false)}
         />
       )}
 
       {/* Sidebar */}
       <aside
-        className={`fixed top-0 left-0 z-50 h-full w-64 bg-white shadow-xl transform transition-transform duration-300 ease-in-out lg:translate-x-0 ${
-          sidebarOpen ? 'translate-x-0' : '-translate-x-full'
-        }`}
+        className={`fixed top-0 left-0 z-50 h-full w-72 bg-white/80 backdrop-blur-xl border-r border-slate-100 transform transition-transform duration-300 ease-in-out lg:translate-x-0 ${sidebarOpen ? 'translate-x-0' : '-translate-x-full'
+          }`}
       >
         <div className="flex flex-col h-full">
           {/* Logo */}
-          <div className="p-6 border-b border-gray-200">
-            <Link to="/dashboard" className="flex items-center space-x-3">
-              <div className="w-10 h-10 bg-gradient-to-br from-primary-600 to-primary-800 rounded-lg flex items-center justify-center text-white font-bold text-xl">
-                M
+          <div className="p-8 border-b border-slate-50">
+            <Link to="/dashboard" className="flex items-center space-x-4 group">
+              <div className="w-10 h-10 bg-gradient-futuristic rounded-xl flex items-center justify-center text-white font-display font-bold text-xl shadow-lg shadow-primary-500/30 group-hover:scale-105 transition-transform">
+                H
               </div>
               <div>
-                <h1 className="text-xl font-bold text-gray-900">MCQ Portal</h1>
-                <p className="text-xs text-gray-500">Assessment Platform</p>
+                <h1 className="text-xl font-display font-bold text-slate-900 tracking-tight">Hyre</h1>
+                <p className="text-xs font-medium text-slate-400 uppercase tracking-wider">Assessment AI</p>
               </div>
             </Link>
           </div>
 
           {/* Navigation */}
-          <nav className="flex-1 p-4 space-y-2 overflow-y-auto custom-scrollbar">
-            {navItems.map((item) => (
-              <Link
-                key={item.path}
-                to={item.path}
-                onClick={() => setSidebarOpen(false)}
-                className={`flex items-center space-x-3 px-4 py-3 rounded-lg transition-all duration-200 ${
-                  isActive(item.path)
-                    ? 'bg-gradient-to-r from-primary-600 to-primary-700 text-white shadow-lg'
-                    : 'text-gray-700 hover:bg-gray-100 hover:text-primary-600'
-                }`}
-              >
-                <span className="text-xl">{item.icon}</span>
-                <span className="font-medium">{item.label}</span>
-              </Link>
-            ))}
+          <nav className="flex-1 p-6 space-y-2 overflow-y-auto custom-scrollbar">
+            {navItems.map((item) => {
+              const active = isActive(item.path);
+              return (
+                <Link
+                  key={item.path}
+                  to={item.path}
+                  onClick={() => setSidebarOpen(false)}
+                  className={`flex items-center space-x-3 px-4 py-3.5 rounded-xl transition-all duration-300 group ${active
+                      ? 'bg-primary-50 text-primary-600 shadow-sm'
+                      : 'text-slate-500 hover:bg-slate-50 hover:text-slate-900'
+                    }`}
+                >
+                  <span className={`text-xl transition-transform duration-300 ${active ? 'scale-110' : 'group-hover:scale-110'}`}>
+                    {item.icon}
+                  </span>
+                  <span className={`font-medium ${active ? 'font-semibold' : ''}`}>{item.label}</span>
+                  {active && (
+                    <div className="ml-auto w-1.5 h-1.5 rounded-full bg-primary-500 shadow-[0_0_8px_rgba(99,102,241,0.6)]" />
+                  )}
+                </Link>
+              );
+            })}
           </nav>
 
           {/* User Info & Logout */}
-          <div className="p-4 border-t border-gray-200">
-            <div className="flex items-center space-x-3 mb-3 px-4 py-2 rounded-lg bg-gray-50">
-              <div className="w-10 h-10 bg-gradient-to-br from-primary-400 to-primary-600 rounded-full flex items-center justify-center text-white font-semibold">
+          <div className="p-6 border-t border-slate-50 bg-slate-50/50">
+            <div className="flex items-center space-x-3 mb-4 p-3 rounded-xl bg-white border border-slate-100 shadow-sm">
+              <div className="w-10 h-10 bg-gradient-to-br from-primary-100 to-primary-200 rounded-full flex items-center justify-center text-primary-700 font-bold border border-white shadow-inner">
                 {user?.name?.charAt(0).toUpperCase() || 'U'}
               </div>
               <div className="flex-1 min-w-0">
-                <p className="text-sm font-semibold text-gray-900 truncate">{user?.name}</p>
-                <p className="text-xs text-gray-500 capitalize">{user?.role}</p>
+                <p className="text-sm font-bold text-slate-900 truncate">{user?.name}</p>
+                <p className="text-xs text-slate-500 capitalize font-medium">{user?.role}</p>
               </div>
             </div>
             <button
               onClick={handleLogout}
-              className="w-full flex items-center justify-center space-x-2 px-4 py-2 text-sm font-medium text-red-600 hover:bg-red-50 rounded-lg transition-colors duration-200"
+              className="w-full flex items-center justify-center space-x-2 px-4 py-2.5 text-sm font-semibold text-slate-600 hover:text-danger-600 hover:bg-danger-50 rounded-xl transition-all duration-200 group"
             >
-              <span>🚪</span>
-              <span>Logout</span>
+              <span className="group-hover:-translate-x-1 transition-transform">🚪</span>
+              <span>Sign Out</span>
             </button>
           </div>
         </div>
       </aside>
 
       {/* Main Content */}
-      <div className="lg:pl-64">
+      <div className="lg:pl-72 transition-all duration-300">
         {/* Top Bar */}
-        <header className="sticky top-0 z-30 bg-white/80 backdrop-blur-lg border-b border-gray-200 shadow-sm">
-          <div className="px-4 sm:px-6 lg:px-8">
-            <div className="flex items-center justify-between h-16">
+        <header className="sticky top-0 z-30 bg-white/80 backdrop-blur-xl border-b border-slate-100/50">
+          <div className="px-4 sm:px-6 lg:px-10">
+            <div className="flex items-center justify-between h-20">
               <button
                 onClick={() => setSidebarOpen(!sidebarOpen)}
-                className="lg:hidden p-2 rounded-lg text-gray-600 hover:bg-gray-100"
+                className="lg:hidden p-2 -ml-2 rounded-xl text-slate-500 hover:bg-slate-100 hover:text-slate-900 transition-colors"
               >
                 <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 6h16M4 12h16M4 18h16" />
                 </svg>
               </button>
 
-              <div className="flex items-center space-x-4">
-                <div className="hidden sm:flex items-center space-x-2 text-sm text-gray-600">
-                  <span className="w-2 h-2 bg-green-500 rounded-full animate-pulse"></span>
-                  <span>Online</span>
+              <div className="flex items-center ml-auto space-x-6">
+                <div className="hidden sm:flex items-center px-3 py-1.5 rounded-full bg-success-50/50 border border-success-100">
+                  <span className="relative flex h-2 w-2 mr-2">
+                    <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-success-400 opacity-75"></span>
+                    <span className="relative inline-flex rounded-full h-2 w-2 bg-success-500"></span>
+                  </span>
+                  <span className="text-xs font-semibold text-success-700 uppercase tracking-wide">System Online</span>
                 </div>
-                <div className="flex items-center space-x-3">
-                  <Link
-                    to="/profile"
-                    className="hidden sm:flex items-center space-x-2 px-3 py-2 rounded-lg hover:bg-gray-100 transition-colors"
-                  >
-                    <div className="w-8 h-8 bg-gradient-to-br from-primary-400 to-primary-600 rounded-full flex items-center justify-center text-white text-xs font-semibold">
-                      {user?.name?.charAt(0).toUpperCase() || 'U'}
-                    </div>
-                    <span className="text-sm font-medium text-gray-700">{user?.name}</span>
-                  </Link>
-                </div>
+
+                <div className="h-8 w-px bg-slate-200 mx-2"></div>
+
+                <Link
+                  to="/profile"
+                  className="flex items-center space-x-3 group"
+                >
+                  <div className="text-right hidden sm:block">
+                    <p className="text-sm font-bold text-slate-900 leading-none mb-1 group-hover:text-primary-600 transition-colors">{user?.name}</p>
+                    <p className="text-xs text-slate-400 font-medium">View Profile</p>
+                  </div>
+                  <div className="w-10 h-10 bg-gradient-to-br from-slate-100 to-slate-200 rounded-full flex items-center justify-center text-slate-600 font-bold border-2 border-white shadow-sm group-hover:border-primary-100 transition-all">
+                    {user?.name?.charAt(0).toUpperCase() || 'U'}
+                  </div>
+                </Link>
               </div>
             </div>
           </div>
         </header>
 
         {/* Page Content */}
-        <main className="p-4 sm:p-6 lg:p-8 animate-fade-in">
+        <main className="p-4 sm:p-6 lg:p-10 animate-fade-in max-w-7xl mx-auto">
           {children}
         </main>
       </div>

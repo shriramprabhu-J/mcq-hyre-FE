@@ -39,7 +39,7 @@ export default function CreateJob() {
     setLoading(true);
     try {
       const filteredRequirements = requirements.filter((r) => r.trim() !== '');
-      const response = await api.post('/jobs', {
+      await api.post('/jobs', {
         ...data,
         requirements: filteredRequirements,
       });

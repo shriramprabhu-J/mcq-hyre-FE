@@ -1,4 +1,4 @@
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Poppins:wght@400;500;600;700;800&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Outfit:wght@400;500;600;700;800&display=swap');
 @import './styles/design-system.css';
 
 @tailwind base;
@@ -11,22 +11,45 @@
   }
 
   body {
-    @apply m-0 font-sans antialiased;
-    font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Oxygen',
-      'Ubuntu', 'Cantarell', 'Fira Sans', 'Droid Sans', 'Helvetica Neue', sans-serif;
+    @apply m-0 font-sans antialiased text-slate-700 bg-white selection:bg-primary-100 selection:text-primary-700;
+    font-family: 'Inter', system-ui, sans-serif;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
-    background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
-    min-height: 100vh;
   }
 
-  h1, h2, h3, h4, h5, h6 {
-    font-family: 'Poppins', sans-serif;
-    @apply font-semibold;
+  h1,
+  h2,
+  h3,
+  h4,
+  h5,
+  h6 {
+    @apply font-display font-bold text-slate-900 tracking-tight;
   }
 }
 
 @layer components {
+
+  /* Futuristic Utilities */
+  .glass-panel {
+    @apply bg-white/70 backdrop-blur-xl border border-white/20 shadow-glass;
+  }
+
+  .glass-card {
+    @apply bg-white/80 backdrop-blur-lg border border-slate-100 shadow-soft transition-all duration-300;
+  }
+
+  .glass-card:hover {
+    @apply shadow-float;
+  }
+
+  .btn-primary {
+    @apply bg-gradient-futuristic text-white shadow-lg shadow-primary-500/30 hover:shadow-primary-500/50 hover:-translate-y-0.5 transition-all duration-300;
+  }
+
+  .input-modern {
+    @apply bg-slate-50 border-transparent focus:bg-white focus:border-primary-500 focus:ring-4 focus:ring-primary-500/10 transition-all duration-300;
+  }
+
   /* Smooth scroll */
   html {
     scroll-behavior: smooth;
@@ -35,5 +58,15 @@
   /* Focus visible styles */
   *:focus-visible {
     @apply outline-none ring-2 ring-primary-500 ring-offset-2;
+  }
+
+  @layer utilities {
+    .shadow-soft {
+      box-shadow: 0 4px 20px -2px rgba(0, 0, 0, 0.05);
+    }
+
+    .shadow-float {
+      box-shadow: 0 10px 40px -10px rgba(99, 102, 241, 0.15);
+    }
   }
 }
